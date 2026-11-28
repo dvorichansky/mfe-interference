@@ -1,89 +1,110 @@
-# Демо: інтерференція незалежно розгорнутих веб-модулів
+# Demo: interference among independently deployed web modules
 
-Ілюстративний матеріал до статті «Проблема інтерференції незалежно розгорнутих веб-модулів у веб-інтерфейсах».
-Шість сценаріїв, по одному на кожен спільний ресурс моделі: G (глобальна область), S (сховище),
-H (історія навігації), DOM, CSS (каскад), E (події й таймери).
+Demonstration application for the article "The problem of interference among independently deployed web modules in web interfaces".
+Six scenarios, one for each shared resource of the model: G (global scope), S (storage),
+H (navigation history), D (document tree), C (style cascade), E (event system).
 
-Навмисно без фреймворків і збирачів: чистий HTML/JS, щоб конфлікт було видно в кількох рядках коду
-і щоб демо не залежало від версій React, Webpack тощо. Модулі імітують незалежно розгорнуті
-мікрофронтенди: окремі файли, окремі «команди», жодного знання один про одного.
+No frameworks or bundlers on purpose: plain HTML/JS, so that a conflict is visible in a few lines of code
+and the demo does not depend on the versions of React, Webpack, etc. The modules simulate independently deployed
+micro-frontends: separate files, separate "teams", no knowledge of each other.
 
-## Запуск
+## Running
 
-Потрібен будь-який локальний HTTP-сервер (через `file://` частина браузерів обмежує localStorage).
+Any local HTTP server will do (with `file://`, some browsers restrict localStorage).
 
 ```bash
-cd demo
+cd mfe-interference
 python3 -m http.server 8080
-# або: npx serve .
+# or: npx serve .
 ```
 
-Відкрийте http://localhost:8080
+Open http://localhost:8080
 
-## Параметри сторінок сценаріїв
+## Scenario page parameters
 
-| Параметр | Значення | Що робить |
+| Parameter | Values | What it does |
 |---|---|---|
-| `order` | `ab` (за замовчуванням), `ba` | порядок послідовного завантаження модулів |
-| `race` | `1` | паралельне завантаження з випадковими затримками 0–400 мс (імітація мережі) |
-| `fix` | `0`, `1`, `2` | рівень захисту; значення рівнів підписані на панелі кожного сценарію |
+| `order` | `ab` (default), `ba` | order of sequential module loading |
+| `race` | `1` | parallel loading with random delays of 0–400 ms (network simulation) |
+| `fix` | `0`, `1`, `2` | protection level; the meaning of each level is shown on the scenario's panel |
 
-Також на кожній сторінці є кнопки «Змонтувати / Демонтувати» для кожного модуля,
-журнал подій (✗ — модуль виявив, що став жертвою інтерференції; ✓ — усе гаразд)
-і панель стану спільного ресурсу.
+Each page also has "Mount / Unmount" buttons for each module,
+an event log (✗ — the module has detected that it was affected by interference; ✓ — everything is fine)
+and a panel with the state of the shared resource.
 
-## Структура
+## Structure
 
 ```
-demo/
-├── index.html                 перелік сценаріїв
-├── shared/host.js, host.css   хост-оболонка: завантаження, порядок, захист, журнал, інспектор
-└── scenarios/NN-назва/
-    ├── index.html             сторінка сценарію (опис, інспектор ресурсу, рівні захисту)
-    ├── module-a.js            модуль A
-    └── module-b.js            модуль B
+mfe-interference/
+├── index.html                 list of scenarios
+├── shared/host.js, host.css   host shell: loading, order, protection, log, inspector
+├── scenarios/NN-name/
+│   ├── index.html             scenario page (description, resource inspector, protection levels)
+│   ├── module-a.js            module A
+│   └── module-b.js            module B
+└── experiments/
+    ├── run.py                 automated runs (Playwright)
+    └── results.json           raw results of the 228 runs reported in the article
 ```
 
-Контракт модуля: `window.__registerModule(id, { mount(root, ctx), unmount(root, ctx) })`.
-У коментарі на початку кожного модуля записано його відбиток ефектів (R, W) без захисту і з ним.
-Рядки, де відбувається читання або запис спільного ресурсу, позначені коментарем `// ←`.
+Module contract: `window.__registerModule(id, { mount(root, ctx), unmount(root, ctx) })`.
+The comment at the top of each module states its effect footprint (R, W) without and with protection.
+Lines that read or write a shared resource are marked with the comment `// ←`.
 
-## Сценарії і що вони ілюструють у статті
+## Scenarios and what they illustrate in the article
 
-**01 · G · запис/запис.** Обидва модулі пишуть конфігурацію у `window.appConfig`.
-Постраждалий модуль змінюється разом із порядком завантаження, тобто результат композиції залежить від порядку:
-контрприклад, який показує, чому в Твердженні 1 потрібна умова неінтерференції.
-Захист: простір імен `window.__mf.<модуль>`. Аналог: Patel FM-1, FM-4.
+**01 · G · write/write.** Both modules write their configuration to `window.appConfig`.
+The affected module changes with the loading order, i.e., the outcome of the composition depends on the order:
+by the corollary of Definition 2, this cannot happen for non-interfering modules.
+Protection (namespacing): the namespace `window.__mf.<module>`. Analog: Patel FM-1, FM-4.
 
-**02 · S · запис/запис і читання/запис.** Кошик читає `localStorage["session"]`, бачить «незнайомий» формат
-і видаляє сесію. Тут виконуються обидві умови: W(A) ∩ R(B) ≠ ∅ (рішення кошика залежить від чужого запису)
-і W(A) ∩ W(B) ≠ ∅ (обидва модулі змінюють ключ). Один інцидент може містити кілька конфліктних пар,
-і класифікується кожна пара окремо. В обох порядках постраждалий є, але різний. Захист: префікси ключів.
+**02 · S · write/write and read/write.** The cart reads `localStorage["session"]`, sees an "unfamiliar" format,
+and deletes the session. Both conditions hold here: W(A) ∩ R(B) ≠ ∅ (the cart's decision depends on another module's write)
+and W(A) ∩ W(B) ≠ ∅ (both modules modify the key). A single incident may contain several conflicting interactions,
+and each of them is classified separately. In both orders some module is affected, but a different one.
+Protection (namespacing): key prefixes.
 
-**03 · H · поточна локація λ — неподільний ресурс.** Три рівні:
-- `fix=0` — маршрутизатор кошика з правилом «невідоме → #/cart» перехоплює навігацію каталогу (читання/запис);
-- `fix=1` — домовленість про префікси: перехоплення немає, але обидва модулі самі встановлюють стартовий маршрут,
-  тож результат залежить від порядку завантаження (запис/запис). Ілюстрація тези «домовленість ≠ гарантія»;
-- `fix=2` — посередництво оболонки: модулі не пишуть у `location`, а викликають `ctx.shell.navigate()`,
-  тобто W_H(A) = W_H(B) = ∅. Усі зміни λ видно в журналі як дії оболонки. Аналог: cau-se D2.
+**03 · H · the current location λ is an indivisible resource.** Three levels:
+- `fix=0` — the cart's router with the rule "unknown → #/cart" intercepts the catalog's navigation (read/write);
+- `fix=1` — route prefixes (an agreement): there is no interception, but both modules set the start route themselves,
+  so the outcome depends on the loading order (write/write). Illustrates that an agreement is not a guarantee:
+  route prefixes change the value of λ, not the location;
+- `fix=2` — shell mediation: the modules do not write to `location` but call `ctx.shell.navigate()`,
+  i.e., W_H(A) = W_H(B) = ∅. All changes of λ are visible in the log as actions of the shell.
 
-**04 · D · запис/запис (id) і читання/запис (глобальний пошук).** Обидва модулі додають у `body` вікно з `id="modal"`
-і шукають його глобально. Конфлікт проявляється лише тоді, коли відкриті обидва вікна:
-перетин відбитків залежить від стану, а не лише від коду.
-Захист: робота через посилання на власний елемент, префікс id.
+**04 · D · write/write (id) and read/write (global lookup).** Both modules add a dialog with `id="modal"` to `body`
+and look it up globally. The conflict manifests itself only when both dialogs are open:
+the intersection of footprints depends on the state, not only on the code.
+Protection (reachability restriction + namespacing): working through a reference to the module's own node, id prefix.
 
-**05 · C · відбиток, залежний від стану.** Однакові селектори `.btn`, `.badge` і токен `--accent`.
-Кнопки `.btn` і токен — «запис/запис» (обидва модулі задають ті самі властивості), бейдж `.badge` —
-«читання/запис» (кошик не задає `display`, а правило каталогу задає).
-Три спостереження для статті:
-1. при однаковій специфічності перемагає останнє вставлене правило, тобто знову залежність від порядку;
-2. правило каталогу `.badge { display: none }` починає впливати на кошик лише після того, як кошик створює
-   елемент `.badge` (кнопка «Застосувати промокод»): відбиток W_CSS(A) зростає через запис B у DOM;
-3. Shadow DOM (`fix=1`) ізолює селектори, але не кастомні властивості, бо вони успадковуються крізь межу
-   тіньового дерева, тож ізоляція є ресурсно-специфічною; повне розведення дає лише `fix=2`.
+**05 · C · state-dependent footprint.** Identical selectors `.btn`, `.badge` and the token `--accent`.
+The `.btn` buttons and the token are write/write (both modules set the same properties), the `.badge` badge is
+read/write (the cart does not set `display`, while the catalog rule does).
+Three observations for the article:
+1. with equal specificity, the last inserted rule wins, i.e., the outcome again depends on the order;
+2. the catalog rule `.badge { display: none }` starts affecting the cart only after the cart creates
+   a `.badge` element (the "Apply promo code" button): the footprint W_C(A) expands because of B's write to the DOM;
+3. Shadow DOM (`fix=1`) isolates selectors but not custom properties, because they are inherited across the
+   shadow tree boundary, so isolation is resource-specific; only `fix=2` (Shadow DOM + token prefixes)
+   separates the footprints completely.
 
-Аналог: cau-se D1.
+**06 · D, E · temporal interference.** After the catalog is unmounted, its timer keeps running
+and writes the price into the cart's element, while the "/" key handler keeps firing
+(it does not affect B's locations, so it is a leak in E rather than interference).
+Protection: lifecycle contract (`clearInterval`, `AbortController`) and lookup in the module's own subtree. Analog: Patel FM-5.
 
-**06 · D, E · темпоральна інтерференція.** Після демонтажу каталогу його таймер продовжує працювати
-і записує ціну в елемент кошика, а обробник клавіші «/» продовжує спрацьовувати.
-Захист: контракт життєвого циклу (`clearInterval`, `AbortController`, пошук у власному піддереві). Аналог: Patel FM-5.
+## Reproducing the experiment
+
+```bash
+pip install playwright
+python experiments/run.py              # serves the demo root, 20 parallel runs per configuration
+python experiments/run.py . 20 --chrome "/path/to/google-chrome" --out results.json
+```
+
+Each run uses a new browser context with empty storage. The script writes `experiments/results.json`
+and prints the affected modules for each configuration. A module is considered affected if its
+self-check logged an error (✗).
+
+The committed `experiments/results.json` contains the runs reported in the article (Table 5;
+Playwright 1.63, headless Google Chrome 153). Sequential runs (`ab`, `ba`) are deterministic; the distributions
+of parallel runs (`race x20`) and the timestamps vary from run to run.

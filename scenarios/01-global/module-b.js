@@ -1,10 +1,10 @@
 /*
- * Сценарій 01 · Ресурс G (глобальна область) · конфлікт «запис/запис».
- * Модуль B — «Кошик». Розроблений іншою командою, має ту саму звичку:
- * конфігурація у window.appConfig.
+ * Scenario 01 · Resource G (global scope) · write/write conflict.
+ * Module B — "Cart". Developed by another team, it has the same habit:
+ * configuration in window.appConfig.
  *
- * Відбиток без захисту:  W(B) = R(B) = { window.appConfig }   ⇒ W(A) ∩ W(B) ≠ ∅
- * Відбиток із захистом:  W(B) = R(B) = { window.__mf.b }      ⇒ A ⊥ B
+ * Footprint without protection:  W(B) = R(B) = { window.appConfig }   ⇒ W(A) ∩ W(B) ≠ ∅
+ * Footprint with protection:     W(B) = R(B) = { window.__mf.b }      ⇒ A ⊥ B
  */
 (function () {
   const MY_CONFIG = { owner: 'B', currency: 'USD', freeShippingFrom: 100 };
@@ -23,21 +23,21 @@
     mount(root, ctx) {
       const store = configStore(ctx);
       store.set(MY_CONFIG);
-      ctx.log(`записав ${store.where} = { owner: "B", currency: "USD", freeShippingFrom: 100 }`);
+      ctx.log(`wrote ${store.where} = { owner: "B", currency: "USD", freeShippingFrom: 100 }`);
 
       root.innerHTML = `
-        <p>Валюта кошика: <b data-cur></b></p>
-        <p>Безкоштовна доставка від: <b data-free></b></p>
-        <button class="btn" type="button" data-read>Перечитати конфігурацію</button>`;
+        <p>Cart currency: <b data-cur></b></p>
+        <p>Free shipping from: <b data-free></b></p>
+        <button class="btn" type="button" data-read>Reread configuration</button>`;
 
       const read = () => {
         const cfg = store.get() || {};
         root.querySelector('[data-cur]').textContent = String(cfg.currency);
         root.querySelector('[data-free]').textContent = String(cfg.freeShippingFrom);
         if (cfg.owner !== 'B') {
-          ctx.log(`прочитав ЧУЖУ конфігурацію (owner = "${cfg.owner}"): валюта ${cfg.currency}, поріг доставки = ${cfg.freeShippingFrom}`, 'error');
+          ctx.log(`read ANOTHER module's configuration (owner = "${cfg.owner}"): currency ${cfg.currency}, free shipping threshold = ${cfg.freeShippingFrom}`, 'error');
         } else {
-          ctx.log('прочитав власну конфігурацію', 'ok');
+          ctx.log('read its own configuration', 'ok');
         }
       };
       root.querySelector('[data-read]').addEventListener('click', read);

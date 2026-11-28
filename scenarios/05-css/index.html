@@ -1,39 +1,39 @@
 <!doctype html>
-<html lang="uk">
+<html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>05. Каскад стилів (CSS): динамічний відбиток</title>
+  <title>05. Style cascade (C): state-dependent footprint</title>
   <link rel="stylesheet" href="../../shared/host.css">
 </head>
 <body>
   <header class="host-header">
-    <a class="host-back" href="../../index.html">Усі сценарії</a>
-    <h1>05. Каскад стилів (CSS): динамічний відбиток</h1>
-    <p class="host-desc">Модулі вставляють глобальні правила з однаковими селекторами (<code>.btn</code>, <code>.badge</code>) і однаковим токеном <code>--accent</code>. Однакова специфічність означає, що перемагає останнє вставлене правило. Відбиток запису CSS-правила залежить від поточного DOM: правило каталогу <code>.badge { display: none }</code> нічого не робить, доки кошик не створить власний елемент <code>.badge</code>.</p>
+    <a class="host-back" href="../../index.html">All scenarios</a>
+    <h1>05. Style cascade (C): state-dependent footprint</h1>
+    <p class="host-desc">The modules insert global rules with identical selectors (<code>.btn</code>, <code>.badge</code>) and the same token <code>--accent</code>. With equal specificity, the last inserted rule wins. The write footprint of a CSS rule depends on the current DOM: the catalog rule <code>.badge { display: none }</code> does nothing until the cart creates its own <code>.badge</code> element.</p>
     <div id="host-toolbar"></div>
   </header>
 
   <main class="host-layout">
     <section class="host-slot" data-module="a">
-      <div class="host-slot-head"><h2>Модуль A · Каталог</h2><div class="host-slot-controls"></div></div>
+      <div class="host-slot-head"><h2>Module A · Catalog</h2><div class="host-slot-controls"></div></div>
       <div id="root-a"></div>
     </section>
     <section class="host-slot" data-module="b">
-      <div class="host-slot-head"><h2>Модуль B · Кошик</h2><div class="host-slot-controls"></div></div>
+      <div class="host-slot-head"><h2>Module B · Cart</h2><div class="host-slot-controls"></div></div>
       <div id="root-b"></div>
     </section>
   </main>
 
   <section class="host-panels">
-    <div><h3>Стан спільного ресурсу</h3><pre id="host-inspector"></pre></div>
-    <div><h3>Журнал</h3><ol id="host-log"></ol></div>
+    <div><h3>Shared resource state</h3><pre id="host-inspector"></pre></div>
+    <div><h3>Log</h3><ol id="host-log"></ol></div>
   </section>
 
-  <p class="host-note">Типи конфліктів: кнопки <code>.btn</code> і токен <code>--accent</code> — запис/запис; бейдж <code>.badge</code> — читання/запис (кошик не задає display). Спробуйте: 1) порівняйте порядки «A, потім B» і «B, потім A» — чиї кнопки «правильні»; 2) у кошику натисніть «Застосувати промокод» і перевірте, чи видно бейдж знижки; 3) увімкніть «Shadow DOM»: селектори ізольовано, але колір кнопок досі спільний, бо кастомні властивості успадковуються крізь межу Shadow DOM; 4) лише «Shadow DOM + префікси токенів» розводить відбитки повністю. Аналог у cau-se: D1 (CSS token collision).</p>
+  <p class="host-note">Conflict types: the <code>.btn</code> buttons and the <code>--accent</code> token are write/write; the <code>.badge</code> badge is read/write (the cart does not set display). Try this: 1) compare the orders "A, then B" and "B, then A" — whose buttons look "right"; 2) in the cart, click "Apply promo code" and check whether the discount badge is visible; 3) enable "Shadow DOM": the selectors are isolated, but the button color is still shared, because custom properties are inherited across the Shadow DOM boundary; 4) only "Shadow DOM + token prefixes" separates the footprints completely.</p>
 
   <script>
-    window.__fixLevels = ["без захисту", "Shadow DOM", "Shadow DOM + префікси токенів"];
+    window.__fixLevels = ["no protection", "Shadow DOM", "Shadow DOM + token prefixes"];
     function q(id, sel) {
       const root = document.getElementById("root-" + id);
       return (root.shadowRoot || root).querySelector(sel);
@@ -43,10 +43,10 @@
       const bBadge = q("b", ".badge");
       const rootB = document.getElementById("root-b");
       return {
-        ":root --accent": getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "(немає)",
-        "кнопка B: фон / відступ": bBtn ? getComputedStyle(bBtn).backgroundColor + " / " + getComputedStyle(bBtn).paddingTop : "(немає)",
-        "бейдж B: display": bBadge ? getComputedStyle(bBadge).display : "(ще не створено)",
-        "елементів B, що збігаються з селекторами A": rootB.shadowRoot ? "0 (у Shadow DOM глобальні селектори не діють)" : rootB.querySelectorAll(".btn, .badge").length,
+        ":root --accent": getComputedStyle(document.documentElement).getPropertyValue("--accent").trim() || "(none)",
+        "button B: background / padding": bBtn ? getComputedStyle(bBtn).backgroundColor + " / " + getComputedStyle(bBtn).paddingTop : "(none)",
+        "badge B: display": bBadge ? getComputedStyle(bBadge).display : "(not created yet)",
+        "elements of B matching A's selectors": rootB.shadowRoot ? "0 (global selectors do not apply in Shadow DOM)" : rootB.querySelectorAll(".btn, .badge").length,
       };
     };
   </script>

@@ -1,0 +1,455 @@
+{
+ "browser": "153.0.8010.12",
+ "runs": [
+  {
+   "sc": "01-global",
+   "fix": 0,
+   "mode": "ab",
+   "errors": [
+    "[  741 ms] Module A: read ANOTHER module's configuration (owner = \"B\"): prices in USD, items per page = undefined"
+   ],
+   "oks": [
+    "[  756 ms] Module B: read its own configuration"
+   ],
+   "victims": [
+    "A"
+   ]
+  },
+  {
+   "sc": "01-global",
+   "fix": 0,
+   "mode": "ba",
+   "errors": [
+    "[  773 ms] Module B: read ANOTHER module's configuration (owner = \"A\"): currency UAH, free shipping threshold = undefined"
+   ],
+   "oks": [
+    "[  793 ms] Module A: read its own configuration"
+   ],
+   "victims": [
+    "B"
+   ]
+  },
+  {
+   "sc": "01-global",
+   "fix": 0,
+   "mode": "race x20",
+   "dist": {
+    "A": 11,
+    "B": 9
+   }
+  },
+  {
+   "sc": "01-global",
+   "fix": 1,
+   "mode": "ab",
+   "errors": [],
+   "oks": [
+    "[  731 ms] Module A: read its own configuration",
+    "[  745 ms] Module B: read its own configuration"
+   ],
+   "victims": []
+  },
+  {
+   "sc": "01-global",
+   "fix": 1,
+   "mode": "ba",
+   "errors": [],
+   "oks": [
+    "[  733 ms] Module B: read its own configuration",
+    "[  752 ms] Module A: read its own configuration"
+   ],
+   "victims": []
+  },
+  {
+   "sc": "01-global",
+   "fix": 1,
+   "mode": "race x20",
+   "dist": {
+    "none": 20
+   }
+  },
+  {
+   "sc": "02-storage",
+   "fix": 0,
+   "mode": "ab",
+   "errors": [
+    "[  733 ms] Module A: session lost: localStorage[\"session\"] = {\"issuedBy\":\"B\",\"cartId\":\"c-17\",\"items\":3}. Module A's code has not changed."
+   ],
+   "oks": [
+    "[  754 ms] Module B: cart in place"
+   ],
+   "victims": [
+    "A"
+   ]
+  },
+  {
+   "sc": "02-storage",
+   "fix": 0,
+   "mode": "ba",
+   "errors": [
+    "[  737 ms] Module B: cart is gone: localStorage[\"session\"] = {\"issuedBy\":\"A\",\"user\":\"olena\",\"role\":\"customer\"}"
+   ],
+   "oks": [
+    "[  750 ms] Module A: session in place"
+   ],
+   "victims": [
+    "B"
+   ]
+  },
+  {
+   "sc": "02-storage",
+   "fix": 0,
+   "mode": "race x20",
+   "dist": {
+    "B": 9,
+    "A": 11
+   }
+  },
+  {
+   "sc": "02-storage",
+   "fix": 1,
+   "mode": "ab",
+   "errors": [],
+   "oks": [
+    "[  726 ms] Module A: session in place",
+    "[  732 ms] Module B: cart in place"
+   ],
+   "victims": []
+  },
+  {
+   "sc": "02-storage",
+   "fix": 1,
+   "mode": "ba",
+   "errors": [],
+   "oks": [
+    "[  723 ms] Module B: cart in place",
+    "[  735 ms] Module A: session in place"
+   ],
+   "victims": []
+  },
+  {
+   "sc": "02-storage",
+   "fix": 1,
+   "mode": "race x20",
+   "dist": {
+    "none": 20
+   }
+  },
+  {
+   "sc": "03-history",
+   "fix": 0,
+   "mode": "ab",
+   "errors": [
+    "[  765 ms] Module A: navigation to #/catalog intercepted: current route #/cart"
+   ],
+   "oks": [],
+   "victims": [
+    "A"
+   ]
+  },
+  {
+   "sc": "03-history",
+   "fix": 0,
+   "mode": "ba",
+   "errors": [
+    "[   50 ms] Module A: wanted to open the catalog as the start page, but λ has already been set by another module: #/cart",
+    "[  779 ms] Module A: navigation to #/catalog intercepted: current route #/cart"
+   ],
+   "oks": [],
+   "victims": [
+    "A"
+   ]
+  },
+  {
+   "sc": "03-history",
+   "fix": 0,
+   "mode": "race x20",
+   "dist": {
+    "A": 20
+   }
+  },
+  {
+   "sc": "03-history",
+   "fix": 1,
+   "mode": "ab",
+   "errors": [
+    "[   36 ms] Module B: wanted to open the cart as the start page, but λ has already been set by another module: #/catalog"
+   ],
+   "oks": [
+    "[  767 ms] Module A: navigated to #/catalog/item/42"
+   ],
+   "victims": [
+    "B"
+   ]
+  },
+  {
+   "sc": "03-history",
+   "fix": 1,
+   "mode": "ba",
+   "errors": [
+    "[   42 ms] Module A: wanted to open the catalog as the start page, but λ has already been set by another module: #/cart"
+   ],
+   "oks": [
+    "[  764 ms] Module A: navigated to #/catalog"
+   ],
+   "victims": [
+    "A"
+   ]
+  },
+  {
+   "sc": "03-history",
+   "fix": 1,
+   "mode": "race x20",
+   "dist": {
+    "A": 12,
+    "B": 8
+   }
+  },
+  {
+   "sc": "03-history",
+   "fix": 2,
+   "mode": "ab",
+   "errors": [],
+   "oks": [
+    "[  735 ms] Module A: navigated to #/catalog/item/42"
+   ],
+   "victims": []
+  },
+  {
+   "sc": "03-history",
+   "fix": 2,
+   "mode": "ba",
+   "errors": [],
+   "oks": [
+    "[  746 ms] Module A: navigated to #/catalog/item/42"
+   ],
+   "victims": []
+  },
+  {
+   "sc": "03-history",
+   "fix": 2,
+   "mode": "race x20",
+   "dist": {
+    "none": 20
+   }
+  },
+  {
+   "sc": "04-dom",
+   "fix": 0,
+   "mode": "ab",
+   "errors": [
+    "[  461 ms] Module B: text went into ANOTHER module's dialog; its own dialog is empty",
+    "[  611 ms] Module B: the \"Close\" button closed ANOTHER module's dialog (module A); its own remained open"
+   ],
+   "oks": [
+    "[  412 ms] Module A: opened the quick view dialog"
+   ],
+   "victims": [
+    "B"
+   ]
+  },
+  {
+   "sc": "04-dom",
+   "fix": 0,
+   "mode": "ba",
+   "errors": [
+    "[  432 ms] Module A: text went into ANOTHER module's dialog; its own dialog is empty",
+    "[  581 ms] Module A: the \"Close\" button closed ANOTHER module's dialog (module B); its own remained open"
+   ],
+   "oks": [
+    "[  400 ms] Module B: opened the confirmation dialog"
+   ],
+   "victims": [
+    "A"
+   ]
+  },
+  {
+   "sc": "04-dom",
+   "fix": 1,
+   "mode": "ab",
+   "errors": [],
+   "oks": [
+    "[  392 ms] Module A: opened the quick view dialog",
+    "[  422 ms] Module B: opened the confirmation dialog",
+    "[  555 ms] Module B: closed its own dialog"
+   ],
+   "victims": []
+  },
+  {
+   "sc": "04-dom",
+   "fix": 1,
+   "mode": "ba",
+   "errors": [],
+   "oks": [
+    "[  402 ms] Module B: opened the confirmation dialog",
+    "[  434 ms] Module A: opened the quick view dialog",
+    "[  585 ms] Module A: closed its own dialog"
+   ],
+   "victims": []
+  },
+  {
+   "sc": "05-css",
+   "fix": 0,
+   "mode": "ab",
+   "errors": [
+    "[  936 ms] Module A: its buttons do not look as intended: background rgb(46, 125, 50) (expected rgb(198, 40, 40)), padding 6px (expected 10px)",
+    "[ 1254 ms] Module B: discount badge is invisible: display: none did not come from the cart's code"
+   ],
+   "oks": [
+    "[  949 ms] Module B: its buttons look as intended"
+   ],
+   "victims": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "sc": "05-css",
+   "fix": 0,
+   "mode": "ba",
+   "errors": [
+    "[  947 ms] Module B: its buttons do not look as intended: background rgb(198, 40, 40) (expected rgb(46, 125, 50)), padding 10px (expected 6px)",
+    "[ 1264 ms] Module B: discount badge is invisible: display: none did not come from the cart's code"
+   ],
+   "oks": [
+    "[  960 ms] Module A: its buttons look as intended"
+   ],
+   "victims": [
+    "B"
+   ]
+  },
+  {
+   "sc": "05-css",
+   "fix": 0,
+   "mode": "race x20",
+   "dist": {
+    "B": 10,
+    "A+B": 10
+   }
+  },
+  {
+   "sc": "05-css",
+   "fix": 1,
+   "mode": "ab",
+   "errors": [
+    "[  934 ms] Module A: its buttons do not look as intended: background rgb(46, 125, 50) (expected rgb(198, 40, 40)), padding 10px (expected 10px)"
+   ],
+   "oks": [
+    "[  955 ms] Module B: its buttons look as intended",
+    "[ 1260 ms] Module B: discount badge is visible (display: inline)"
+   ],
+   "victims": [
+    "A"
+   ]
+  },
+  {
+   "sc": "05-css",
+   "fix": 1,
+   "mode": "ba",
+   "errors": [
+    "[  944 ms] Module B: its buttons do not look as intended: background rgb(198, 40, 40) (expected rgb(46, 125, 50)), padding 6px (expected 6px)"
+   ],
+   "oks": [
+    "[  964 ms] Module A: its buttons look as intended",
+    "[ 1275 ms] Module B: discount badge is visible (display: inline)"
+   ],
+   "victims": [
+    "B"
+   ]
+  },
+  {
+   "sc": "05-css",
+   "fix": 1,
+   "mode": "race x20",
+   "dist": {
+    "B": 9,
+    "A": 11
+   }
+  },
+  {
+   "sc": "05-css",
+   "fix": 2,
+   "mode": "ab",
+   "errors": [],
+   "oks": [
+    "[  923 ms] Module A: its buttons look as intended",
+    "[  940 ms] Module B: its buttons look as intended",
+    "[ 1254 ms] Module B: discount badge is visible (display: inline)"
+   ],
+   "victims": []
+  },
+  {
+   "sc": "05-css",
+   "fix": 2,
+   "mode": "ba",
+   "errors": [],
+   "oks": [
+    "[  934 ms] Module B: its buttons look as intended",
+    "[  944 ms] Module A: its buttons look as intended",
+    "[ 1251 ms] Module B: discount badge is visible (display: inline)"
+   ],
+   "victims": []
+  },
+  {
+   "sc": "05-css",
+   "fix": 2,
+   "mode": "race x20",
+   "dist": {
+    "none": 20
+   }
+  },
+  {
+   "sc": "06-events",
+   "fix": 0,
+   "mode": "ab",
+   "errors": [
+    "[ 2032 ms] Module A: (after unmounting) the timer wrote the price 2448 UAH into an element of module B",
+    "[ 2047 ms] Module B: the amount due changed without the cart's involvement: \"2448 UAH\"",
+    "[ 3032 ms] Module A: (after unmounting) the timer wrote the price 2519 UAH into an element of module B",
+    "[ 3707 ms] Module A: (after unmounting) the \"/\" handler fired: opening a search that no longer exists",
+    "[ 4032 ms] Module A: (after unmounting) the timer wrote the price 2457 UAH into an element of module B"
+   ],
+   "oks": [],
+   "victims": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "sc": "06-events",
+   "fix": 0,
+   "mode": "ba",
+   "errors": [
+    "[ 2039 ms] Module A: (after unmounting) the timer wrote the price 2533 UAH into an element of module B",
+    "[ 2524 ms] Module B: the amount due changed without the cart's involvement: \"2533 UAH\"",
+    "[ 3039 ms] Module A: (after unmounting) the timer wrote the price 2445 UAH into an element of module B",
+    "[ 3704 ms] Module A: (after unmounting) the \"/\" handler fired: opening a search that no longer exists"
+   ],
+   "oks": [],
+   "victims": [
+    "A",
+    "B"
+   ]
+  },
+  {
+   "sc": "06-events",
+   "fix": 1,
+   "mode": "ab",
+   "errors": [],
+   "oks": [
+    "[ 1398 ms] Module A: stopped the timer and removed the handler (lifecycle contract)"
+   ],
+   "victims": []
+  },
+  {
+   "sc": "06-events",
+   "fix": 1,
+   "mode": "ba",
+   "errors": [],
+   "oks": [
+    "[ 1394 ms] Module A: stopped the timer and removed the handler (lifecycle contract)"
+   ],
+   "victims": []
+  }
+ ]
+}

@@ -1,11 +1,11 @@
 /*
- * Сценарій 02 · Ресурс S (сховище) · конфлікт «читання/запис».
- * Модуль B — «Кошик для гостей». Під час старту перевіряє, чи є «його» сесія,
- * і якщо знаходить дані іншого формату — вважає їх пошкодженими й видаляє.
- * Окремо така логіка цілком розумна; в композиції вона видаляє чужу сесію.
+ * Scenario 02 · Resource S (storage) · read/write conflict.
+ * Module B — "Guest cart". On startup, it checks whether "its" session exists,
+ * and if it finds data in a different format, it treats the data as corrupted and deletes it.
+ * On its own, this logic is perfectly reasonable; in a composition, it deletes another module's session.
  *
- * Відбиток без захисту:  R(B) = W(B) = { (localStorage, "session") }   ⇒ W(B) ∩ R(A) ≠ ∅
- * Відбиток із захистом:  R(B) = W(B) = { (localStorage, "mf:b:cart") } ⇒ A ⊥ B
+ * Footprint without protection:  R(B) = W(B) = { (localStorage, "session") }   ⇒ W(B) ∩ R(A) ≠ ∅
+ * Footprint with protection:     R(B) = W(B) = { (localStorage, "mf:b:cart") } ⇒ A ⊥ B
  */
 (function () {
   let timer = null;
@@ -14,33 +14,33 @@
     mount(root, ctx) {
       const KEY = ctx.fix ? 'mf:b:cart' : 'session';
 
-      const existing = localStorage.getItem(KEY);                       // ← читання
+      const existing = localStorage.getItem(KEY);                       // ← read
       if (existing) {
         const s = JSON.parse(existing);
         if (s.issuedBy !== 'B') {
-          localStorage.removeItem(KEY);                                  // ← запис (видалення)
-          ctx.log(`знайшов у localStorage["${KEY}"] дані невідомого формату — видалив як пошкоджені`);
+          localStorage.removeItem(KEY);                                  // ← write (deletion)
+          ctx.log(`found data of unknown format in localStorage["${KEY}"] — deleted it as corrupted`);
         }
       }
       if (!localStorage.getItem(KEY)) {
-        localStorage.setItem(KEY, JSON.stringify({ issuedBy: 'B', cartId: 'c-17', items: 3 }));   // ← запис
-        ctx.log(`створив гостьовий кошик у localStorage["${KEY}"]`);
+        localStorage.setItem(KEY, JSON.stringify({ issuedBy: 'B', cartId: 'c-17', items: 3 }));   // ← write
+        ctx.log(`created a guest cart in localStorage["${KEY}"]`);
       }
 
       root.innerHTML = `
-        <p>Кошик: <b data-state></b></p>
-        <button class="btn" type="button" data-check>Перевірити кошик</button>`;
+        <p>Cart: <b data-state></b></p>
+        <button class="btn" type="button" data-check>Check cart</button>`;
 
       const check = () => {
         const raw = localStorage.getItem(KEY);
         const s = raw ? JSON.parse(raw) : null;
         const state = root.querySelector('[data-state]');
         if (s && s.issuedBy === 'B') {
-          state.textContent = `${s.items} товари (${s.cartId})`;
-          ctx.log('кошик на місці', 'ok');
+          state.textContent = `${s.items} items (${s.cartId})`;
+          ctx.log('cart in place', 'ok');
         } else {
-          state.textContent = 'кошик зник';
-          ctx.log(`кошик зник: localStorage["${KEY}"] = ${raw === null ? 'null' : raw}`, 'error');
+          state.textContent = 'cart is gone';
+          ctx.log(`cart is gone: localStorage["${KEY}"] = ${raw === null ? 'null' : raw}`, 'error');
         }
       };
       root.querySelector('[data-check]').addEventListener('click', check);

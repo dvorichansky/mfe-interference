@@ -1,9 +1,9 @@
 /*
- * Сценарій 02 · Ресурс S (сховище) · конфлікт «читання/запис».
- * Модуль A — «Особистий кабінет». Після входу зберігає сесію в localStorage.
+ * Scenario 02 · Resource S (storage) · read/write conflict.
+ * Module A — "Account". After sign-in, it stores the session in localStorage.
  *
- * Відбиток без захисту:  W(A) = R(A) = { (localStorage, "session") }
- * Відбиток із захистом:  W(A) = R(A) = { (localStorage, "mf:a:session") }
+ * Footprint without protection:  W(A) = R(A) = { (localStorage, "session") }
+ * Footprint with protection:     W(A) = R(A) = { (localStorage, "mf:a:session") }
  */
 (function () {
   let timer = null;
@@ -12,22 +12,22 @@
     mount(root, ctx) {
       const KEY = ctx.fix ? 'mf:a:session' : 'session';
       localStorage.setItem(KEY, JSON.stringify({ issuedBy: 'A', user: 'olena', role: 'customer' }));
-      ctx.log(`користувачка olena увійшла; записав localStorage["${KEY}"]`);
+      ctx.log(`user olena signed in; wrote localStorage["${KEY}"]`);
 
       root.innerHTML = `
-        <p>Стан: <b data-state></b></p>
-        <button class="btn" type="button" data-check>Перевірити сесію</button>`;
+        <p>State: <b data-state></b></p>
+        <button class="btn" type="button" data-check>Check session</button>`;
 
       const check = () => {
         const raw = localStorage.getItem(KEY);
         const s = raw ? JSON.parse(raw) : null;
         const state = root.querySelector('[data-state]');
         if (s && s.issuedBy === 'A') {
-          state.textContent = `увійшла ${s.user}`;
-          ctx.log('сесія на місці', 'ok');
+          state.textContent = `signed in as ${s.user}`;
+          ctx.log('session in place', 'ok');
         } else {
-          state.textContent = 'сесію втрачено — вимагається повторний вхід';
-          ctx.log(`сесію втрачено: localStorage["${KEY}"] = ${raw === null ? 'null' : raw}. Код модуля A не змінювався.`, 'error');
+          state.textContent = 'session lost — sign-in required again';
+          ctx.log(`session lost: localStorage["${KEY}"] = ${raw === null ? 'null' : raw}. Module A's code has not changed.`, 'error');
         }
       };
       root.querySelector('[data-check]').addEventListener('click', check);

@@ -1,9 +1,9 @@
 /*
- * Стилі хост-оболонки демо.
- * Усі класи мають префікс host- і всі змінні — префікс --host-,
- * щоб оболонка сама не ставала учасником інтерференції
- * (особливо в сценарії 05, де модулі пишуть у глобальний каскад).
- * Палітра розрахована на скриншоти для статті: читається і в градаціях сірого.
+ * Styles of the demo host shell.
+ * All classes have the host- prefix and all variables the --host- prefix,
+ * so that the shell itself does not take part in the interference
+ * (especially in Scenario 05, where the modules write to the global cascade).
+ * The palette is designed for the article's screenshots: it stays readable in grayscale.
  */
 :root {
   --host-ink: #1d232b;
@@ -11,8 +11,8 @@
   --host-paper: #ffffff;
   --host-panel: #f3f5f8;
   --host-line: #cfd6df;
-  --host-a: #1f5fa8;      /* модуль A — синій, суцільна рамка */
-  --host-b: #8a4a00;      /* модуль B — бурштиновий, пунктирна рамка */
+  --host-a: #1f5fa8;      /* module A — blue, solid border */
+  --host-b: #8a4a00;      /* module B — amber, dashed border */
   --host-err: #b3261e;
   --host-ok: #1e6b34;
 }

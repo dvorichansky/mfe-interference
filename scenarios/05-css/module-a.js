@@ -1,15 +1,15 @@
 /*
- * Сценарій 05 · Ресурс CSS (каскад стилів) · конфлікт «запис/запис», динамічний відбиток.
- * Модуль A — «Каталог».
+ * Scenario 05 · Resource C (style cascade) · write/write conflict, state-dependent footprint.
+ * Module A — "Catalog".
  *
- * Правило стилю пише в пари (елемент, властивість) для ВСІХ елементів, що збігаються з селектором:
- *   W_CSS(A) = { (e, p) | e ∈ match(".btn, .badge", DOM), p ∈ властивості правила }
- * Тому відбиток A залежить від того, що інші модулі поклали в DOM.
+ * A style rule writes to (element, property) pairs for ALL elements matched by its selector:
+ *   W_C(A) = { (e, p) | e ∈ match(".btn, .badge", DOM), p ∈ properties of the rule }
+ * Therefore, the footprint of A depends on what other modules have put into the DOM.
  *
- * Рівні захисту (?fix=):
- *   0 — правила й токен --accent глобальні;
- *   1 — правила в Shadow DOM модуля, токен --accent досі глобальний (типова «напівізоляція»);
- *   2 — правила в Shadow DOM, токен з префіксом --mf-a-accent.
+ * Protection levels (?fix=):
+ *   0 — the rules and the --accent token are global;
+ *   1 — the rules are in the module's Shadow DOM, the --accent token is still global (typical "partial isolation");
+ *   2 — the rules are in Shadow DOM, the token is prefixed: --mf-a-accent.
  */
 (function () {
   const EXPECTED = { bg: 'rgb(198, 40, 40)', pad: '10px' };
@@ -26,7 +26,7 @@
   window.__registerModule('a', {
     mount(root, ctx) {
       const token = ctx.fix >= 2 ? '--mf-a-accent' : '--accent';
-      // Токени дизайн-системи оголошуються на рівні документа — так зазвичай і роблять.
+      // Design system tokens are declared at the document level — this is the usual practice.
       inject(`:root { ${token}: #c62828; }`, document.head);
 
       const rules = `
@@ -35,7 +35,7 @@
                border-radius: 4px; font-size: 16px; cursor: pointer; }
         .badge { display: none; background: #1d232b; color: #fff; padding: 2px 8px;
                  border-radius: 3px; font-size: 12px; margin-left: 8px; }
-        .card:hover .badge { display: inline-block; }   /* у каталозі бейдж видно лише при наведенні */
+        .card:hover .badge { display: inline-block; }   /* in the catalog, the badge is visible only on hover */
         .hint { font-size: 13px; color: #5b6573; }`;
 
       let host;
@@ -45,26 +45,26 @@
         inject(rules, host);
       } else {
         host = root;
-        inject(rules, document.head);                   // ← запис у глобальний каскад
+        inject(rules, document.head);                   // ← write to the global cascade
       }
 
       const content = document.createElement('div');
       content.innerHTML = `
         <div class="card">
-          <b>Навушники X</b><span class="badge">хіт продажів</span>
-          <p>2 499 грн</p>
-          <button class="btn" type="button">Купити</button>
+          <b>Headphones X</b><span class="badge">bestseller</span>
+          <p>2,499 UAH</p>
+          <button class="btn" type="button">Buy</button>
         </div>
-        <p class="hint">Бейдж «хіт продажів» з’являється при наведенні на картку.</p>`;
+        <p class="hint">The "bestseller" badge appears when you hover over the card.</p>`;
       host.appendChild(content);
-      ctx.log(`вставив токен ${token} у документ і правила .btn, .badge ${ctx.fix >= 1 ? 'у власний Shadow DOM' : 'у document.head'}`);
+      ctx.log(`inserted the token ${token} into the document and the .btn, .badge rules ${ctx.fix >= 1 ? 'into its own Shadow DOM' : 'into document.head'}`);
 
       timer = setTimeout(() => {
         const cs = getComputedStyle(host.querySelector('.btn'));
         if (cs.backgroundColor !== EXPECTED.bg || cs.paddingTop !== EXPECTED.pad) {
-          ctx.log(`мої кнопки виглядають не так, як задумано: фон ${cs.backgroundColor} (очікувано ${EXPECTED.bg}), відступ ${cs.paddingTop} (очікувано ${EXPECTED.pad})`, 'error');
+          ctx.log(`its buttons do not look as intended: background ${cs.backgroundColor} (expected ${EXPECTED.bg}), padding ${cs.paddingTop} (expected ${EXPECTED.pad})`, 'error');
         } else {
-          ctx.log('мої кнопки мають задуманий вигляд', 'ok');
+          ctx.log('its buttons look as intended', 'ok');
         }
       }, 900);
     },

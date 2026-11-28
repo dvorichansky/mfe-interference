@@ -1,17 +1,17 @@
 /*
- * Сценарій 03 · Ресурс H (історія навігації).
- * Модуль B — «Кошик». Маршрути з префіксом #/cart.
+ * Scenario 03 · Resource H (navigation history).
+ * Module B — "Cart". Routes with the #/cart prefix.
  *
- * Рівні захисту (?fix=):
- *   0 — без захисту: початковий маршрут #/cart і правило «будь-який невідомий маршрут → #/cart»
- *       (окремо від каталогу таке правило коректне: сторінка 404 не потрібна);
- *   1 — домовленість про префікси: правило за замовчуванням діє лише в межах #/cart/*,
- *       але модуль, як і раніше, сам встановлює свій початковий маршрут;
- *   2 — посередництво оболонки: жодних записів у location, лише запити до ctx.shell.
+ * Protection levels (?fix=):
+ *   0 — no protection: start route #/cart and the rule "any unknown route → #/cart"
+ *       (without the catalog, such a rule is correct: no 404 page is needed);
+ *   1 — route prefixes (an agreement): the default rule applies only within #/cart/*,
+ *       but the module still sets its own start route;
+ *   2 — shell mediation: no writes to location, only requests to ctx.shell.
  *
- * Відбиток:  рівень 0: R_H(B) ∋ λ (будь-який маршрут), W_H(B) ∋ λ  ⇒ R/W і W/W з A
- *            рівень 1: W_H(B) ∋ λ                                 ⇒ W/W з A залишається (початковий маршрут)
- *            рівень 2: W_H(B) = ∅                                 ⇒ A ⊥ B
+ * Footprint:  level 0: R_H(B) ∋ λ (any route), W_H(B) ∋ λ  ⇒ R/W and W/W with A
+ *             level 1: W_H(B) ∋ λ                            ⇒ W/W with A remains (start route)
+ *             level 2: W_H(B) = ∅                            ⇒ A ⊥ B
  */
 (function () {
   const ROUTES = ['#/cart', '#/cart/checkout'];
@@ -25,35 +25,41 @@
       const render = () => {
         const h = location.hash;
         if (h === '#/cart/checkout') {
-          root.innerHTML = '<p>Оформлення замовлення</p><a href="#/cart">Назад до кошика</a>';
+          root.innerHTML = '<p>Checkout</p><a href="#/cart">Back to cart</a>';
         } else if (h === '#/cart') {
-          root.innerHTML = '<p>У кошику 3 товари</p><a href="#/cart/checkout">Оформити</a>';
+          root.innerHTML = '<p>3 items in the cart</p><a href="#/cart/checkout">Check out</a>';
         } else {
-          root.innerHTML = `<p>Маршрут ${h || '(порожній)'} не належить кошику — модуль неактивний.</p><a href="#/cart">Перейти до кошика</a>`;
+          root.innerHTML = `<p>Route ${h || '(empty)'} does not belong to the cart — module inactive.</p><a href="#/cart">Go to cart</a>`;
         }
       };
 
       const route = () => {
         const h = location.hash;
-        if (ROUTES.includes(h)) return render();
-        if (ctx.fix >= 1 && !h.startsWith('#/cart')) return render();   // чужі маршрути не чіпаємо
-        ctx.log(`маршрут ${h || '(порожній)'} невідомий — перенаправляю на #/cart`);
-        go('#/cart');                                                   // ← запис у λ (або запит до оболонки)
+        if (ROUTES.includes(h)) {
+          return render();
+        }
+        if (ctx.fix >= 1 && !h.startsWith('#/cart')) {
+          return render();                                              // do not touch other modules' routes
+        }
+        ctx.log(`route ${h || '(empty)'} is unknown — redirecting to #/cart`);
+        go('#/cart');                                                   // ← write to λ (or a request to the shell)
       };
 
-      // Команда кошика теж вважає свій модуль стартовою сторінкою.
+      // The cart team also considers its module to be the start page.
       if (!viaShell && ctx.fix === 1) {
         if (!location.hash) {
-          location.replace('#/cart');                                   // ← запис у λ
-          ctx.log('маршрут не задано — встановив #/cart як початковий');
+          location.replace('#/cart');                                   // ← write to λ
+          ctx.log('no route set — set #/cart as the start route');
         } else if (!location.hash.startsWith('#/cart')) {
-          ctx.log(`хотів відкрити кошик як початкову сторінку, але λ уже встановлено іншим модулем: ${location.hash}`, 'error');
+          ctx.log(`wanted to open the cart as the start page, but λ has already been set by another module: ${location.hash}`, 'error');
         }
       }
 
       const onClick = (e) => {
         const a = e.target.closest('a[href^="#/"]');
-        if (!a || !viaShell) return;
+        if (!a || !viaShell) {
+          return;
+        }
         e.preventDefault();
         ctx.shell.navigate(a.getAttribute('href'), 'B');
       };
